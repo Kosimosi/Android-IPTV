@@ -145,8 +145,16 @@ export default {
       if (!device) {
         const active = await env.DB.prepare("SELECT COUNT(*) AS total FROM devices WHERE account_id = ? AND revoked_at IS NULL").bind(account.id).first();
         if ((active?.total || 0) >= MAX_DEVICES) return json({ error: "Device limit reached. Remove a device from Manage Devices before signing in here.", code: "DEVICE_LIMIT", devices: await deviceList(env, account.id) }, 403);
-        await env.DB.prepare("INSERT INTO devices (id,account_id,name,created_at) VALUES (?,?,?,?)")
-          .bind(deviceId, account.id, deviceName, new Date().toISOString()).run();
+        try {
+          await env.DB.prepare("INSERT INTO devices (id,account_id,name,created_at) VALUES (?,?,?,?)")
+            .bind(deviceId, account.id, deviceName, new Date().toISOString()).run();
+        } catch (error) {
+          const active = await env.DB.prepare("SELECT COUNT(*) AS total FROM devices WHERE account_id = ? AND revoked_at IS NULL").bind(account.id).first();
+          if ((active?.total || 0) >= MAX_DEVICES || String(error?.message || "").includes("device_limit_reached")) {
+            return json({ error: "Device limit reached. Remove a device from Manage Devices before signing in here.", code: "DEVICE_LIMIT", devices: await deviceList(env, account.id) }, 403);
+          }
+          return json({ error: "Could not register this device. Please try again." }, 409);
+        }
       } else {
         await env.DB.prepare("UPDATE devices SET name = ?, last_seen_at = ? WHERE id = ?")
           .bind(deviceName, new Date().toISOString(), deviceId).run();
