@@ -10,7 +10,7 @@
 ## Cloudflare setup
 1. Create a D1 database named `retrotv-auth`.
 2. In the Worker, add a D1 binding named `DB` to that database. Keep the existing R2 binding named `PLAYLISTS`.
-3. Run `schema.sql` in the D1 console.
+3. Run `schema.sql` in the D1 console. If the database was already initialized before this update, also run `migrations/0002_enforce_device_limit.sql`.
 4. Add Worker secret `TOKEN_SIGNING_SECRET` with a long random value (at least 32 random bytes).
 5. Deploy `src/index.js` as the Worker code.
 6. Remove the old `PLAYLIST_API_KEY` Worker secret after the new Worker is deployed and verified; it is no longer used.
