@@ -1,0 +1,12 @@
+name = "retrotv-playlist-api"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+
+[[r2_buckets]]
+binding = "PLAYLISTS"
+bucket_name = "retrotv-playlists"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "retrotv-auth"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
